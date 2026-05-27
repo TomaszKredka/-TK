@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <title>Kliknij aby wylizac Tomasza Kredke</title>
+  <style>
+    body { margin:0; padding:0; overflow:hidden; background:#000; color:lime; font-family:'Comic Sans MS',cursive; text-align:center; cursor:crosshair; }
+    #start {
+      position:fixed; top:50%; left:50%; transform:translate(-50%,-50%);
+      font-size:6.8vw; text-shadow:0 0 45px red; z-index:100;
+      animation:pulse 350ms infinite; cursor:pointer; user-select:none;
+    }
+    @keyframes pulse { 0%{transform:translate(-50%,-50%)scale(1);} 50%{transform:translate(-50%,-50%)scale(1.15);} }
+  </style>
+</head>
+<body>
+
+  <div id="start">
+    klimnij aby sie wylizac z kredka<br>W<br>
+    <span style="color:#ff00ff;font-size:8vw;">KREDKĘ</span>
+  </div>
+
+  <script>
+    let chaosStarted = false;
+
+    // Trap przy zamykaniu głównej strony
+    window.addEventListener('beforeunload', function(e) {
+      e.preventDefault();
+      e.returnValue = "Czy na pewno chcesz opuścić stronę? Tomasz Kredka jeszcze żyje!";
+      return "Czy na pewno chcesz opuścić stronę? Tomasz Kredka jeszcze żyje!";
+    });
+
+    function massiveRespawn() {
+      // 2 fullscreen filmiki
+      for(let i = 0; i < 2; i++) {
+        setTimeout(openFullscreenClubstep, 100 + i * 150);
+      }
+      // 5 normalnych latających filmików
+      for(let i = 0; i < 5; i++) {
+        setTimeout(openClubstepWindow, 400 + i * 120);
+      }
+      // 4 czerwone okna
+      for(let i = 0; i < 4; i++) {
+        setTimeout(openTextWindow, 600 + i * 130);
+      }
+    }
+
+    // Fullscreen filmik
+    function openFullscreenClubstep() {
+      const win = window.open('', '_blank', `width=${screen.availWidth},height=${screen.availHeight},toolbar=no,location=no,menubar=no,scrollbars=no`);
+      if (!win) return;
+      win.document.write(`
+        <!DOCTYPE html><html><head><style>body{margin:0;overflow:hidden;background:#000;cursor:none;}video{width:100%;height:100%;object-fit:cover;}</style></head>
+        <body><video autoplay loop playsinline><source src="https://files.catbox.moe/76w4ui.mp4" type="video/mp4"></video></body></html>
+      `);
+      win.document.body.onclick = massiveRespawn;
+    }
+
+    // Normalne latające okno z filmikiem
+    function openClubstepWindow() {
+      const w = 680 + Math.random() * 120;
+      const h = 480 + Math.random() * 100;
+      let x = Math.random() * (screen.availWidth - w - 100) + 50;
+      let y = Math.random() * (screen.availHeight - h - 100) + 50;
+
+      const win = window.open('', '_blank', `width=${Math.floor(w)},height=${Math.floor(h)},left=${Math.floor(x)},top=${Math.floor(y)},toolbar=no,location=no,menubar=no,scrollbars=no,resizable=yes`);
+      if (!win) return;
+
+      win.document.write(`
+        <!DOCTYPE html><html><head><style>body{margin:0;overflow:hidden;background:#000;cursor:none;}video{width:100%;height:100%;object-fit:cover;}</style></head>
+        <body><video autoplay loop playsinline><source src="https://files.catbox.moe/76w4ui.mp4" type="video/mp4"></video></body></html>
+      `);
+
+      let vx = (Math.random() - 0.5) * 27;
+      let vy = (Math.random() - 0.5) * 27;
+
+      const move = setInterval(() => {
+        if (win.closed) { clearInterval(move); massiveRespawn(); return; }
+        x += vx; y += vy;
+        if (x <= 0 || x >= screen.availWidth - w) vx = -vx;
+        if (y <= 0 || y >= screen.availHeight - h) vy = -vy;
+        try { win.moveTo(Math.floor(x), Math.floor(y)); } catch(e){}
+      }, 15);
+
+      win.document.body.onclick = massiveRespawn;
+    }
+
+    // Czerwone okna z napisami
+    function openTextWindow() {
+      const w = 390 + Math.random()*90;
+      const h = 280 + Math.random()*70;
+      let x = Math.random() * (screen.availWidth - w - 120) + 60;
+      let y = Math.random() * (screen.availHeight - h - 120) + 60;
+
+      const win = window.open('', '_blank', `width=${Math.floor(w)},height=${Math.floor(h)},left=${Math.floor(x)},top=${Math.floor(y)},toolbar=no,location=no,menubar=no,scrollbars=no,resizable=yes`);
+      if (!win) return;
+
+      win.document.write(`
+        <body style="margin:0;background:#ff0000;color:white;font-family:Comic Sans MS;text-align:center;overflow:hidden;cursor:none;">
+          <h1 style="margin:25px;font-size:24px;">ale jestes obsrancem</h1>
+          <h2>Kredka zawirusowal ci kompa</h2>
+        </body>
+      `);
+
+      let vx = (Math.random()-0.5)*26;
+      let vy = (Math.random()-0.5)*26;
+
+      const move = setInterval(() => {
+        if (win.closed) { clearInterval(move); massiveRespawn(); return; }
+        x += vx; y += vy;
+        if (x <= 0 || x >= screen.availWidth - w) vx = -vx;
+        if (y <= 0 || y >= screen.availHeight - h) vy = -vy;
+        try { win.moveTo(Math.floor(x), Math.floor(y)); } catch(e){}
+      }, 17);
+    }
+
+    document.body.addEventListener('click', () => {
+      if (!chaosStarted) {
+        chaosStarted = true;
+        document.getElementById('start').remove();
+
+        openClubstepWindow();
+
+        // Automatyczne piekło po 15 sekundach
+        setTimeout(() => {
+          for(let i = 0; i < 4; i++) setTimeout(openTextWindow, i * 180);
+          for(let i = 0; i < 3; i++) setTimeout(openClubstepWindow, 600 + i * 250);
+        }, 15000);
+
+        return;
+      }
+    });
+  </script>
+</body>
+</html>
